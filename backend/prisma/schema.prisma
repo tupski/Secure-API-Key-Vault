@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  user
+}
+
+enum AuditStatus {
+  success
+  failed
+}
+
+model User {
+  id         Int       @id @default(autoincrement())
+  name       String
+  email      String    @unique
+  password   String
+  role       Role      @default(user)
+  is_active  Boolean   @default(true)
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+
+  api_keys  ApiKey[]
+  projects  Project[]
+}
+
+model ApiKey {
+  id            Int       @id @default(autoincrement())
+  name          String
+  provider      String
+  encrypted_key String    @db.Text
+  last4         String
+  notes         String?   @db.Text
+  is_active     Boolean   @default(true)
+  created_by    Int
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+
+  created_by_user   User              @relation(fields: [created_by], references: [id])
+  project_api_keys  ProjectApiKey[]
+  audit_logs        AuditLog[]
+}
+
+model Project {
+  id           Int       @id @default(autoincrement())
+  name         String
+  description  String?   @db.Text
+  project_token_encrypted String? @db.Text
+  project_token String?   @unique
+  allowed_ips  String?   @db.Text
+  is_active    Boolean   @default(true)
+  created_by   Int
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+
+  created_by_user   User              @relation(fields: [created_by], references: [id])
+  project_api_keys  ProjectApiKey[]
+  audit_logs        AuditLog[]
+}
+
+model ProjectApiKey {
+  id         Int      @id @default(autoincrement())
+  project_id Int
+  api_key_id Int
+  can_read   Boolean  @default(true)
+  created_at DateTime @default(now())
+
+  project  Project @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  api_key  ApiKey  @relation(fields: [api_key_id], references: [id], onDelete: Cascade)
+
+  @@unique([project_id, api_key_id])
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  project_id Int
+  api_key_id Int
+  endpoint   String
+  request_ip String
+  user_agent String?  @db.Text
+  status     AuditStatus
+  message    String?  @db.Text
+  created_at DateTime @default(now())
+
+  project Project @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  api_key ApiKey  @relation(fields: [api_key_id], references: [id], onDelete: Cascade)
+}
