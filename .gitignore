@@ -51,3 +51,5 @@ coverage/
 tmp/
 temp/
 PLAN.md
+.continue/*
+.clinerules

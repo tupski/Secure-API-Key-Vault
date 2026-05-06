@@ -30,8 +30,8 @@ async function main() {
 
 main()
   .catch((e) => {
-    console.error('Seed error:', e);
-    process.exit(1);
+    console.error('Seed error:', e.message);
+    // Don't crash — backend should still start
   })
   .finally(async () => {
     await prisma.$disconnect();

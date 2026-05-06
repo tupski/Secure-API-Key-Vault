@@ -49,12 +49,11 @@ model ApiKey {
 }
 
 model Project {
-  id           Int       @id @default(autoincrement())
-  name         String
-  description  String?   @db.Text
-  project_token_encrypted String? @db.Text
+  id            Int       @id @default(autoincrement())
+  name          String
+  description   String?   @db.Text
   project_token String?   @unique
-  allowed_ips  String?   @db.Text
+  allowed_ips   String?   @db.Text
   is_active    Boolean   @default(true)
   created_by   Int
   created_at   DateTime  @default(now())

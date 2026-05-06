@@ -10,7 +10,7 @@ export default function ApiKeysPage() {
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingKey, setEditingKey] = useState(null);
-  const [form, setForm] = useState({ name: '', provider: '', key_value: '', notes: '' });
+  const [form, setForm] = useState({ name: '', provider: '', apiKey: '', notes: '' });
   const [error, setError] = useState('');
 
   useEffect(() => { fetchKeys(); }, []);
@@ -26,7 +26,7 @@ export default function ApiKeysPage() {
   };
 
   const resetForm = () => {
-    setForm({ name: '', provider: '', key_value: '', notes: '' });
+    setForm({ name: '', provider: '', apiKey: '', notes: '' });
     setEditingKey(null);
     setError('');
   };
@@ -37,7 +37,7 @@ export default function ApiKeysPage() {
     try {
       if (editingKey) {
         const payload = { name: form.name, provider: form.provider, notes: form.notes };
-        if (form.key_value) payload.key_value = form.key_value;
+        if (form.apiKey) payload.apiKey = form.apiKey;
         const result = await apiClient.put(`/api/api-keys/${editingKey.id}`, payload);
         if (!result.success) { setError(result.message); return; }
       } else {
@@ -52,8 +52,23 @@ export default function ApiKeysPage() {
 
   const handleEdit = (key) => {
     setEditingKey(key);
-    setForm({ name: key.name, provider: key.provider, key_value: '', notes: key.notes || '' });
+    setForm({ name: key.name, provider: key.provider, apiKey: '', notes: key.notes || '' });
     setShowForm(true);
+  };
+
+  const handleCopy = async (key) => {
+    try {
+      const result = await apiClient.post(`/api/api-keys/${key.id}/reveal`);
+      if (result.success && result.data?.apiKey) {
+        await navigator.clipboard.writeText(result.data.apiKey);
+        alert('API key copied to clipboard!');
+      } else {
+        alert('Failed to reveal API key.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Failed to copy API key.');
+    }
   };
 
   const handleDelete = async (id) => {
@@ -104,7 +119,7 @@ export default function ApiKeysPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   API Key Value {editingKey ? '(leave blank to keep current)' : '*'}
                 </label>
-                <input type="text" value={form.key_value} onChange={(e) => setForm({...form, key_value: e.target.value})}
+                <input type="text" value={form.apiKey} onChange={(e) => setForm({...form, apiKey: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900"
                   required={!editingKey} />
               </div>
@@ -153,6 +168,7 @@ export default function ApiKeysPage() {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right space-x-2">
+                      <button onClick={() => handleCopy(key)} className="text-blue-600 hover:text-blue-800 text-sm font-medium" title="Copy API key">Copy</button>
                       <button onClick={() => handleEdit(key)} className="text-indigo-600 hover:text-indigo-800 text-sm font-medium">Edit</button>
                       <button onClick={() => handleDelete(key.id)} className="text-red-600 hover:text-red-800 text-sm font-medium">Delete</button>
                     </td>

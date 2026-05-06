@@ -2,7 +2,7 @@ const express = require('express');
 const { body, param, validationResult } = require('express-validator');
 const prisma = require('../config/database');
 const { authenticate } = require('../middleware/auth');
-const { encrypt, getLast4 } = require('../utils/crypto');
+const { encrypt, decrypt, getLast4 } = require('../utils/crypto');
 
 const router = express.Router();
 
@@ -233,6 +233,33 @@ router.delete('/:id', async (req, res) => {
     return res.json({ success: true, message: 'API key deleted.' });
   } catch (err) {
     console.error('Delete API key error:', err);
+    return res.status(500).json({ success: false, message: 'Internal server error.' });
+  }
+});
+
+// POST /api/api-keys/:id/reveal - Decrypt and return the raw API key
+router.post('/:id/reveal', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const apiKey = await prisma.apiKey.findUnique({
+      where: { id: parseInt(id) },
+      select: { id: true, name: true, encrypted_key: true },
+    });
+
+    if (!apiKey) {
+      return res.status(404).json({ success: false, message: 'API key not found.' });
+    }
+
+    const decrypted = decrypt(apiKey.encrypted_key);
+
+    return res.json({
+      success: true,
+      message: 'API key revealed.',
+      data: { id: apiKey.id, name: apiKey.name, apiKey: decrypted },
+    });
+  } catch (err) {
+    console.error('Reveal API key error:', err);
     return res.status(500).json({ success: false, message: 'Internal server error.' });
   }
 });

@@ -157,6 +157,7 @@ Frontend runs on http://localhost:3000
 | GET | /api/api-keys/:id | Get API key by ID |
 | PUT | /api/api-keys/:id | Update API key |
 | DELETE | /api/api-keys/:id | Delete API key |
+| POST | /api/api-keys/:id/reveal | Reveal decrypted API key |
 
 ### Projects (Admin Protected)
 | Method | Endpoint | Description |
