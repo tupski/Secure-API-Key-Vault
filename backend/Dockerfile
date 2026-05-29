@@ -10,6 +10,6 @@ COPY src ./src
 
 RUN npx prisma generate
 
-EXPOSE 4000
+EXPOSE 4404
 
 CMD ["node", "src/index.js"]

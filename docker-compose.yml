@@ -28,13 +28,13 @@ services:
     container_name: vault-backend
     restart: unless-stopped
     environment:
-      PORT: 4000
+      PORT: 4404
       DATABASE_URL: "mysql://root:root@mysql:3306/vaultdb"
       JWT_SECRET: "supersecretjwttokenchangeinproduction"
       MASTER_KEY: "0123456789abcdef0123456789abcdef"
-      CORS_ORIGIN: "http://localhost:3000"
+      CORS_ORIGIN: "http://localhost:3303"
     ports:
-      - "4000:4000"
+      - "4404:4404"
     depends_on:
       mysql:
         condition: service_healthy
@@ -47,12 +47,15 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: "http://localhost:4404"
     container_name: vault-frontend
     restart: unless-stopped
     environment:
-      NEXT_PUBLIC_API_BASE_URL: "http://localhost:4000"
+      PORT: "3303"
+      NEXT_PUBLIC_API_BASE_URL: "http://localhost:4404"
     ports:
-      - "3000:3000"
+      - "3303:3303"
     depends_on:
       - backend
     networks:
